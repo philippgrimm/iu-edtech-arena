@@ -1,0 +1,15 @@
+{
+  "student_id": "maya",
+  "mastered": [
+    "naming-fractions"
+  ],
+  "misconceptions": [
+    {
+      "concept": "equivalent-fractions",
+      "misconception": "additive (gap) thinking: adds the same number to numerator and denominator and expects the value to stay the same (1/2 -> 2/3)",
+      "evidence": "Last session, said '1/2 is the same as 2/3 because you just add 1 to each'.",
+      "status": "open",
+      "since": "2026-06-11"
+    }
+  ]
+}
