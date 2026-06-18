@@ -10,6 +10,13 @@
       "evidence": "Last session, said '1/2 is the same as 2/3 because you just add 1 to each'.",
       "status": "open",
       "since": "2026-06-11"
+    },
+    {
+      "concept": "comparing-fractions",
+      "misconception": "Whole-number bias: reads the denominator like a counting number, so 4 > 2 makes her think 1/4 > 1/2.",
+      "evidence": "Said \"1/4 is larger then 1/2\".",
+      "status": "open",
+      "since": "2026-06-18"
     }
   ]
 }

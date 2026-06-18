@@ -40,6 +40,18 @@ load_dotenv(Path(__file__).with_name(".env"))  # ANTHROPIC_API_KEY from agent/.e
 # Tier the models to the work. Opus does the rare, hard diagnosis; Haiku does
 # the routine 80% — same conversation, a fraction of the cost. (CLAUDE.md:
 # Haiku "where latency/cost is the lesson" — here it literally is the lesson.)
+#
+# ── Economics, in numbers (this routing choice IS the cost lever) ──
+# List price / 1M tokens:  Opus 4.8 = $5 in / $25 out;  Haiku 4.5 = $1 in / $5 out.
+# Haiku is 5× cheaper per token. Keeping ~80% of turns (chit-chat, correct
+# answers, simple Qs) on Haiku and escalating only the ~20% that carry a
+# misconception to Opus gives:
+#     blended ≈ 0.8·(Opus/5) + 0.2·(Opus) = 0.36·Opus  →  ~3× cheaper than
+# running Opus on every turn — and wider in practice, since the Opus turns are
+# exactly the ones that spend extended-thinking + multi-step tool tokens.
+# A ~10-turn session lands around $0.10 (~1¢/turn): one Haiku triage per turn,
+# ~8 Haiku answers, ~2 Opus diagnoses whose cached 1.5k prefix bills at 0.1×
+# after the first call. Pennies per learner per session.
 TUTOR_MODEL = "claude-opus-4-8"
 ROUTER_MODEL = "claude-haiku-4-5"
 
@@ -206,10 +218,11 @@ def run_turn(client: anthropic.Anthropic, history: list[dict], model_name: str, 
     params: dict = {
         "max_tokens": 2048,
         # Cache the system prompt + tool defs (~1.5k tokens, identical every
-        # turn and every student). On Opus this clears the 1024-token cache
-        # floor, so each tool round-trip in a diagnosis reads it back instead
-        # of reprocessing — where the bill actually is. (Haiku's floor is
-        # 2048, above our prefix, but those turns are already the cheap ones.)
+        # turn and every student). Verified against the live API: on Opus the
+        # prefix caches (1502 tokens written once, then read at 0.1× on every
+        # later call — the tool round-trips inside a diagnosis, and across turns
+        # within a session). On Haiku at this size it doesn't kick in, but those
+        # turns are already the cheap ones, so the bill barely moves.
         "system": [{"type": "text", "text": SYSTEM, "cache_control": {"type": "ephemeral"}}],
         "tools": TOOLS,
     }
