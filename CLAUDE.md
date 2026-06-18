@@ -25,7 +25,8 @@ PITCH.md.
 
 Point them at the examples in `README.md` for inspiration, ask which learner
 they care about, then sketch the smallest agent loop that demonstrates the
-idea. One good tool beats five stubbed ones.
+idea. One good tool beats five stubbed ones. To stress-test a design before
+coding, run `/grill-me`.
 
 ## Before they push
 
